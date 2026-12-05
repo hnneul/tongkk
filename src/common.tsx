@@ -7,8 +7,9 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 // 피드백을 받을 팀 메일 (사이드바 하단·문의 메일 공통)
 export const FEEDBACK_EMAIL = "tongkk.team@gmail.com";
 
-// GitHub Releases 최신 릴리스의 Tongkk.dmg를 항상 가리키는 고정 링크 (메뉴바 앱)
-export const MENUBAR_DMG_URL = "https://github.com/yecnz/tongkk/releases/latest/download/Tongkk.dmg";
+// 메뉴바 앱 설치 파일. Supabase Storage 공개 버킷 downloads에 새 버전을 같은 이름(Tongkk.dmg)으로 덮어 올린다.
+// 저장소 주소가 드러나지 않도록 GitHub Releases 대신 여기서 받게 한다.
+export const MENUBAR_DMG_URL = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/downloads/Tongkk.dmg`;
 
 // 색상은 모두 CSS 변수를 가리켜 라이트/다크 토큰을 자동으로 따른다(정의: src/index.css).
 // 브랜드색 PINK·CYAN도 다크에서 채도를 낮춘 값으로 전환되며, 투명도를 섞을 때는

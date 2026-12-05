@@ -221,6 +221,20 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
+-- 메뉴바 앱 설치 파일(Tongkk.dmg) 배포용. 누구나 받을 수 있고, 업로드는 대시보드(서비스 키)로만 한다.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'downloads',
+  'downloads',
+  true,
+  104857600,
+  array['application/x-apple-diskimage', 'application/octet-stream']::text[]
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql

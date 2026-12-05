@@ -107,7 +107,7 @@
 
 메뉴바 팝오버에서 **D-day·오늘 할 일 확인과 완료 처리**, **자료별 AI 튜터 질문**을 제공합니다. 전역 단축키, Mac 로그인 시 자동 실행, 테마, 오늘 할 일·시험/과제 하루 전 알림을 설정할 수 있습니다. 알림은 앱이 실행 중일 때 동작하며, 웹 브라우저와 앱의 로그인 세션은 별도입니다.
 
-[Mac 앱 다운로드](https://github.com/yecnz/tongkk/releases/latest/download/Tongkk.dmg) · [메뉴바 화면 체험](https://tongkk.com/promo/#feature-menubar)
+[메뉴바 화면 체험](https://tongkk.com/promo/#feature-menubar)
 
 ### 교수자 공간 · 미리보기
 
