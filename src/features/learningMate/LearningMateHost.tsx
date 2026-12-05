@@ -12,7 +12,8 @@ export default function LearningMateHost() {
   const [open, setOpen] = useState(false); const [context, setContext] = useState<(MateScope & { title: string }) | null>(null);
   const [citationCourseName, setCitationCourseName] = useState('');
   const [error, setError] = useState(''); const [retry, setRetry] = useState(0); const button = useRef<HTMLButtonElement>(null);
-  const restricted = location.pathname.startsWith('/learn') || location.pathname === '/quiz';
+  // 요약 화면은 AI 튜터가 이미 붙어 있어 학습 메이트를 띄우지 않음
+  const restricted = location.pathname.startsWith('/learn') || location.pathname === '/quiz' || location.pathname.startsWith('/summary');
   useEffect(() => {
     setContext(null); setError('');
     if (!user || !open || !scope || restricted) return;

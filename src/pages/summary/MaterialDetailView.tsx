@@ -1,6 +1,5 @@
 import { SourceCitationContext } from "../../features/sources/citationContext";
 import PreparationPanel from "../../features/preparation/PreparationPanel";
-import { useLearningScope } from "../../features/learningMate/context";
 import { useState, useRef, useEffect, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -166,7 +165,6 @@ export const MaterialDetailView = ({
   onTabChange,
   onRequestDelete,
 }: MaterialDetailViewProps) => {
-  useLearningScope({ courseName: selectedCourse, materialId: material.id, title: material.name });
   const learningNavigate = useNavigate();
   const [activeTab, setActiveTab] = useState<MaterialDetailTab>(initialTab);
   const [fileUrl, setFileUrl] = useState<string | null>(null);

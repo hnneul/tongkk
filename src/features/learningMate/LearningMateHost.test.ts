@@ -24,7 +24,7 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 it.each(['학습 메이트 닫기', 'AI 튜터 닫기'])('closes the panel with %s and restores launcher focus', async label => {
-  await act(async () => root.render(h(MemoryRouter, { initialEntries: ['/summary'] },
+  await act(async () => root.render(h(MemoryRouter, { initialEntries: ['/review'] },
     h(LearningScopeContext.Provider, { value: { scope: { courseId: 'course', materialId: 'material', title: '스레드' }, register: () => {} } },
       h(LearningMateHost)))));
   const launcher = container.querySelector<HTMLButtonElement>('.learning-mate-launch')!;
@@ -35,4 +35,9 @@ it.each(['학습 메이트 닫기', 'AI 튜터 닫기'])('closes the panel with 
   expect(container.querySelector('#learning-mate-panel')).toBeNull();
   expect(launcher.getAttribute('aria-expanded')).toBe('false');
   expect(document.activeElement).toBe(launcher);
+});
+
+it('hides the launcher on the summary page, which already has the AI tutor', async () => {
+  await act(async () => root.render(h(MemoryRouter, { initialEntries: ['/summary'] }, h(LearningMateHost))));
+  expect(container.querySelector('.learning-mate-launch')).toBeNull();
 });
