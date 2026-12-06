@@ -8,7 +8,7 @@ import rehypeKatex from "rehype-katex";
 import type { SummaryTemplate } from "../../services/gpt";
 import { MindmapView } from "../../components/MindmapView";
 import { parseMindmapJson } from "../../components/mindmapData";
-import { cheatSheetMarkdownComponents, collapseForLectureNote, hoistSourceToHeadings, markInlineExamPoints, markdownComponents, normalizeMarkdownContent, simplifySoleFileSources } from "./markdown";
+import { cheatSheetMarkdownComponents, collapseForLectureNote, hoistSourceToHeadings, markInlineExamPoints, markdownComponents, normalizeMarkdownContent, pasteFriendlyCopy, simplifySoleFileSources } from "./markdown";
 
 export const FormattedAiText = ({ content, template }: { content: string; template?: SummaryTemplate }) => {
   const sourceScope = useSourceCitationScope();
@@ -21,7 +21,7 @@ export const FormattedAiText = ({ content, template }: { content: string; templa
 
   if (template === "CHEAT_SHEET") {
     return (
-      <div style={{
+      <div onCopy={pasteFriendlyCopy} style={{
         columnCount: 2,
         columnWidth: 420,
         columnGap: 34,
@@ -35,9 +35,11 @@ export const FormattedAiText = ({ content, template }: { content: string; templa
   }
 
   return (
-    <ReactMarkdown remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, [remarkSourceCitations, sourceScope]]} rehypePlugins={[rehypeKatex]} components={{ ...markdownComponents, a: SourceCitationAnchor }}>
-      {cleaned}
-    </ReactMarkdown>
+    <div onCopy={pasteFriendlyCopy} style={{ display: "contents" }}>
+      <ReactMarkdown remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, [remarkSourceCitations, sourceScope]]} rehypePlugins={[rehypeKatex]} components={{ ...markdownComponents, a: SourceCitationAnchor }}>
+        {cleaned}
+      </ReactMarkdown>
+    </div>
   );
 };
 
