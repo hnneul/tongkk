@@ -9,7 +9,7 @@ import { parseMindmapJson } from "../../components/mindmapData";
 import { AITutorDrawer } from "../../components/AITutorDrawer";
 import { SelectionAskButton } from "./SelectionAskButton";
 import { FormattedAiText } from "./SummaryContent";
-import { collapseForLectureNote, hoistSourceToHeadings, normalizeMarkdownContent, simplifySoleFileSources } from "./markdown";
+import { collapseForLectureNote, hoistSourceToHeadings, normalizeMarkdownContent, simplifySoleFileSources, toPasteFriendly } from "./markdown";
 import type { DragAnchor } from "./types";
 import { buildMindmapQuestion, restoreScrollToAnchor, suggestedTutorQuestions, templateLabels } from "./utils";
 
@@ -90,7 +90,7 @@ export const SummaryResultView = ({ template, onBack, backLabel, contextTitle, r
   const exportContent = template === "MINDMAP"
     ? displayContent
     : collapseForLectureNote(template, simplifySoleFileSources(hoistSourceToHeadings(normalizeMarkdownContent(displayContent))));
-  const exportText = `${templateLabels[template]} 요약\n\n${exportContent}`;
+  const exportText = toPasteFriendly(exportContent);
 
   useEffect(() => {
     if (initialTutorQuestion?.trim()) setIsTutorOpen(true);
@@ -577,7 +577,7 @@ export const SummaryActions = ({ template, content }: { template: SummaryTemplat
   const exportContent = template === "MINDMAP"
     ? content
     : collapseForLectureNote(template, simplifySoleFileSources(hoistSourceToHeadings(normalizeMarkdownContent(content))));
-  const exportText = `${templateLabels[template]} 요약\n\n${exportContent}`;
+  const exportText = toPasteFriendly(exportContent);
 
   // 실제 인쇄(→ PDF 저장) 실행. 안내 팝업에서 '계속'을 누르면 호출된다.
   const runPrint = () => {

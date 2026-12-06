@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ClipboardEvent, CSSProperties, ReactNode } from "react";
 import type { Components } from "react-markdown";
 import { CYAN, normalizeBoldSpacing, normalizeMathDelimiters, escapeStrayMultiplication } from "../../common";
 import type { SummaryTemplate } from "../../services/gpt";
@@ -468,6 +468,35 @@ const collapseSingleChildBullets = (markdown: string): string => {
     i += 1;
   }
   return out.join("\n");
+};
+
+// 전체 복사용: 시험 포인트의 '> 2\. 질문'은 화면 렌더용 이스케이프라 다른 앱(Notion 등)에선 '\'가 그대로 보인다.
+// 복사할 때만 '> **2.** 질문'으로 바꿔 '\'를 없애고, 굵게 시작해 목록으로 재번호되지도 않게 한다.
+// 첫 줄부터 '- 항목'인 박스(핵심 암기·참고/주의)는 Notion이 인용 안 목록을 '•'+줄바꿈 글자로 뭉개므로 '>'를 벗겨 진짜 목록으로 붙게 한다.
+export const toPasteFriendly = (markdown: string): string =>
+  markdown
+    .replace(/^(>\s*)(\d+)\\\.\s/gm, "$1**$2.** ")
+    .replace(/(?:^>.*(?:\n|$))+/gm, (quote) =>
+      /^>\s*[-*+]\s/.test(quote.replace(/^>\s*\n/gm, "")) ? quote.replace(/^> ?/gm, "") : quote);
+
+// 드래그 복사용(toPasteFriendly의 HTML판): 목록으로 시작하는 박스(핵심 암기·참고/주의)는 Notion이 '•'+줄바꿈 글자로 뭉개므로
+// 복사한 HTML에서 그 blockquote만 벗겨 진짜 목록으로 붙게 한다. 해당 박스가 없으면 브라우저 기본 복사를 그대로 둔다.
+const isListQuote = (el: Element | null | undefined) => !!el && el.tagName === "BLOCKQUOTE" && !!el.firstElementChild?.matches("ul, ol");
+export const pasteFriendlyCopy = (e: ClipboardEvent) => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const ancestor = range.commonAncestorContainer;
+  const startEl = ancestor instanceof Element ? ancestor : ancestor.parentElement;
+  const box = document.createElement("div");
+  box.append(range.cloneContents());
+  const quotes = [...box.querySelectorAll("blockquote")].filter(isListQuote);
+  // 박스 안 일부만 고른 경우 cloneContents엔 blockquote가 빠지므로 그대로 목록으로 붙는다.
+  if (!quotes.length && !isListQuote(startEl?.closest("blockquote"))) return;
+  quotes.forEach((q) => q.replaceWith(...q.childNodes));
+  e.clipboardData.setData("text/html", box.innerHTML);
+  e.clipboardData.setData("text/plain", sel.toString());
+  e.preventDefault();
 };
 
 // 강의 노트에서만 단일 자식 글머리를 병합한다(화면 렌더·전체 복사·PDF에 동일 적용).
