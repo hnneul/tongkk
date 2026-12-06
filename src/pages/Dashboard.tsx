@@ -498,6 +498,9 @@ const NOTICES: { date: string; tag: string; title: string; body: string; link?: 
   },
 ];
 
+// 최신 공지(NOTICES[0]) 날짜를 봤는지 기록 — 새 공지는 항상 맨 앞에 추가
+const NOTICE_SEEN_KEY = "tongkk.noticeSeen";
+
 const NoticeModal = ({ onClose }: { onClose: () => void }) => (
   <div onClick={onClose} style={{
     position: "fixed", inset: 0, zIndex: 210, background: "rgba(0,0,0,0.24)",
@@ -619,6 +622,9 @@ export default function Dashboard() {
     if (hasLoadedCourses) readyTutorial("dashboard");
   }, [hasLoadedCourses, readyTutorial]);
   const [showNotice, setShowNotice] = useState(false);
+  const [noticeUnread, setNoticeUnread] = useState(() => {
+    try { return localStorage.getItem(NOTICE_SEEN_KEY) !== NOTICES[0].date; } catch { return false; }
+  });
   const [showFeedback, setShowFeedback] = useState(false);
   const page: PageRouteLabel = "대시보드";
   const [ddays, setDdays] = useState<Dday[]>([]);
@@ -1262,7 +1268,11 @@ export default function Dashboard() {
         ]} />
         <button type="button"
           className="tongkk-hover-dim"
-          onClick={() => setShowNotice(true)}
+          onClick={() => {
+            setShowNotice(true);
+            setNoticeUnread(false);
+            try { localStorage.setItem(NOTICE_SEEN_KEY, NOTICES[0].date); } catch { /* 저장 불가 시 무시 */ }
+          }}
           aria-label="공지사항"
           style={{
             display: "flex", alignItems: "center", gap: 7,
@@ -1271,10 +1281,22 @@ export default function Dashboard() {
             fontSize: 13.5, fontWeight: 700, cursor: "pointer",
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-          </svg>
+          <span style={{ position: "relative", display: "flex" }}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            {noticeUnread && (
+              <span
+                title="새 공지"
+                style={{
+                  position: "absolute", top: 0, right: 0.8,
+                  width: 6, height: 6, borderRadius: "50%",
+                  background: "var(--color-pink)", boxShadow: "0 0 0 1.5px var(--color-card)",
+                }}
+              />
+            )}
+          </span>
           <span className="header-btn-label">공지사항</span>
         </button>
         <button type="button"
